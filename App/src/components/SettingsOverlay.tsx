@@ -135,11 +135,11 @@ function DataDirSection() {
       <div className="mb-1.5 text-xs font-medium opacity-70">データ保存先</div>
       <div className="flex flex-col gap-1.5">
         {info?.is_portable && (
-          <span className="accent-text w-fit rounded bg-black/5 px-1.5 py-0.5 text-[10px] font-medium dark:bg-white/5">
+          <span className="accent-text w-fit rounded-full bg-black/5 px-2 py-0.5 text-xs font-medium leading-none dark:bg-white/5">
             ポータブル版（パッケージ内に保存）
           </span>
         )}
-        <p className="allow-text-selection break-all rounded bg-black/5 px-2 py-1.5 font-mono text-[11px] dark:bg-white/5">
+        <p className="allow-text-selection break-all rounded bg-black/5 px-2 py-1.5 font-mono text-xs dark:bg-white/5">
           {info?.path ?? "読み込み中..."}
         </p>
         {info?.fallback_reason && <p className="text-xs text-red-500">{info.fallback_reason}</p>}
@@ -288,7 +288,7 @@ function UpdateSection({ onNoUpdate }: { onNoUpdate: () => void }) {
 
       <div>
         <div className="mb-1.5 text-xs font-medium opacity-70">現在のバージョン</div>
-        <p className="allow-text-selection rounded bg-black/5 px-2 py-1.5 font-mono text-[11px] dark:bg-white/5">
+        <p className="allow-text-selection rounded bg-black/5 px-2 py-1.5 font-mono text-xs dark:bg-white/5">
           {currentVersion ?? "確認中..."}
         </p>
       </div>
@@ -411,6 +411,16 @@ export function SettingsOverlay() {
     if (noUpdateTimer.current) window.clearTimeout(noUpdateTimer.current);
     noUpdateTimer.current = window.setTimeout(() => setNoUpdateOpen(false), 3500);
   };
+  useEffect(() => {
+    if (!noUpdateOpen) return;
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing) return;
+      e.preventDefault();
+      setNoUpdateOpen(false);
+    }
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
+  }, [noUpdateOpen]);
 
   const updateAvailable = useUpdateStore((s) => s.status?.kind === "available");
   const wheelRef = useSmoothWheelScroll<HTMLDivElement>(smoothScroll);
@@ -425,15 +435,21 @@ export function SettingsOverlay() {
 
   return (
     <ScreenOverlay screen="settings" title="設定">
-      <div ref={settingsScrollRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 text-sm">
+      <div ref={settingsScrollRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 text-sm [scrollbar-gutter:stable]">
 
-        <div className="flex flex-wrap items-center gap-1 border-b border-black/10 pb-2 dark:border-white/10">
+        <div
+          role="tablist"
+          aria-label="設定項目"
+          className="flex flex-wrap items-center gap-1 border-b border-black/10 pb-2 dark:border-white/10"
+        >
           {SETTINGS_TABS.map(({ id, label }) => (
             <button
               key={id}
+              id={`settings-tab-${id}`}
               type="button"
               role="tab"
               aria-selected={activeSection === id}
+              aria-controls={`settings-panel-${id}`}
               onClick={() => setActiveSection(id)}
               className={`relative flex items-center gap-1 rounded-full px-2.5 py-1 text-xs transition-colors duration-150 ${
                 activeSection === id
@@ -450,7 +466,7 @@ export function SettingsOverlay() {
         </div>
 
         {activeSection === "appearance" && (
-        <div className="flex flex-col gap-4 px-1">
+        <div role="tabpanel" id="settings-panel-appearance" aria-labelledby="settings-tab-appearance" className="flex flex-col gap-4 px-1">
         <div>
           <div className="mb-1.5 text-xs font-medium opacity-70">表示モード</div>
           <div className={`flex gap-0.5 rounded bg-black/5 p-0.5 dark:bg-white/5 ${themeModeLocked ? "opacity-45" : ""}`}>
@@ -483,7 +499,7 @@ export function SettingsOverlay() {
           <div className="flex flex-col gap-3">
             {SKIN_GROUPS.map((group) => (
               <div key={group.id}>
-                <div className="mb-1.5 text-[10px] font-medium tracking-wide opacity-50">{group.label}</div>
+                <div className="mb-1.5 text-xs font-medium tracking-wide opacity-60">{group.label}</div>
                 <div className="grid grid-cols-2 gap-1.5">
                   {SKINS.filter((skin) => skin.category === group.id).map((skin) => (
                     <button
@@ -497,31 +513,39 @@ export function SettingsOverlay() {
                           : "border-black/10 hover:border-black/20 hover:bg-black/[0.03] dark:border-white/10 dark:hover:border-white/20 dark:hover:bg-white/[0.04]"
                       }`}
                     >
-                      {skin.dualSwatch ? (
-                        <span
-                          className="skin-swatch-frame h-4 w-4 shrink-0 overflow-hidden rounded-full border border-black/15 dark:border-white/25"
-                          style={
-                            {
-                              "--swatch-primary": skin.swatchPrimary,
-                              "--swatch-complement": skin.swatchComplement,
-                            } as React.CSSProperties
-                          }
-                        >
-                          <span className="skin-swatch-dual block h-full w-full" />
-                        </span>
-                      ) : (
-                        <span
-                          className="skin-swatch-frame h-4 w-4 shrink-0 overflow-hidden rounded-full border border-black/15 dark:border-white/25"
-                          style={
-                            {
-                              "--swatch-rgb-light": skin.swatchLight ?? skin.accentLight,
-                              "--swatch-rgb-dark": skin.swatchDark ?? skin.accentDark,
-                            } as React.CSSProperties
-                          }
-                        >
-                          <span className="skin-swatch block h-full w-full" />
-                        </span>
-                      )}
+                      <span
+                        aria-hidden="true"
+                        className="skin-preview flex h-5 w-8 shrink-0 flex-col justify-between overflow-hidden rounded border border-black/15 p-0.5 dark:border-white/25"
+                        style={
+                          {
+                            "--preview-bg-light": skin.light,
+                            "--preview-bg-dark": skin.dark,
+                          } as React.CSSProperties
+                        }
+                      >
+                        {skin.dualSwatch ? (
+                          <span
+                            className="skin-swatch-dual block h-1.5 w-full rounded-[2px]"
+                            style={
+                              {
+                                "--swatch-primary": skin.swatchPrimary,
+                                "--swatch-complement": skin.swatchComplement,
+                              } as React.CSSProperties
+                            }
+                          />
+                        ) : (
+                          <span
+                            className="skin-swatch block h-1.5 w-full rounded-[2px]"
+                            style={
+                              {
+                                "--swatch-rgb-light": skin.swatchLight ?? skin.accentLight,
+                                "--swatch-rgb-dark": skin.swatchDark ?? skin.accentDark,
+                              } as React.CSSProperties
+                            }
+                          />
+                        )}
+                        <span className="skin-preview-line block h-0.5 w-3/4 rounded-full" />
+                      </span>
                       <span className="truncate">{skin.label}</span>
                     </button>
                   ))}
@@ -594,7 +618,7 @@ export function SettingsOverlay() {
           <div className="mb-2 text-xs font-medium opacity-70">フォント</div>
           <div className="flex flex-col gap-2.5">
             <div>
-              <div className="mb-1 text-[11px] opacity-60">英数字・記号</div>
+              <div className="mb-1 text-xs opacity-60">英数字・記号</div>
               <FontPicker
                 value={latinFontId}
                 options={systemFonts}
@@ -604,7 +628,7 @@ export function SettingsOverlay() {
               />
             </div>
             <div>
-              <div className="mb-1 text-[11px] opacity-60">日本語</div>
+              <div className="mb-1 text-xs opacity-60">日本語</div>
               <FontPicker
                 value={japaneseFontId}
                 options={systemFonts}
@@ -624,13 +648,13 @@ export function SettingsOverlay() {
         )}
 
         {activeSection === "reader" && (
-        <div className="flex flex-col gap-4 px-1">
+        <div role="tabpanel" id="settings-panel-reader" aria-labelledby="settings-tab-reader" className="flex flex-col gap-4 px-1">
         <ReaderSettingsControls />
         </div>
         )}
 
         {activeSection === "accessibility" && (
-        <div className="flex flex-col gap-4 px-1">
+        <div role="tabpanel" id="settings-panel-accessibility" aria-labelledby="settings-tab-accessibility" className="flex flex-col gap-4 px-1">
         <div className="flex flex-col gap-2">
           <ToggleRow label="アイコンにテキストラベルを表示" value={showIconLabels} onChange={setShowIconLabels} />
           <p className="max-w-[72ch] text-xs leading-relaxed opacity-70">
@@ -651,7 +675,7 @@ export function SettingsOverlay() {
         )}
 
         {activeSection === "behavior" && (
-        <div className="flex flex-col gap-4 px-1">
+        <div role="tabpanel" id="settings-panel-behavior" aria-labelledby="settings-tab-behavior" className="flex flex-col gap-4 px-1">
         <div>
           <div className="mb-1.5 text-xs font-medium opacity-70">記事を開く方法</div>
           <div className="flex gap-0.5 rounded bg-black/5 p-0.5 dark:bg-white/5">
@@ -708,7 +732,7 @@ export function SettingsOverlay() {
         )}
 
         {activeSection === "privacy" && (
-        <div className="flex flex-col gap-4 px-1">
+        <div role="tabpanel" id="settings-panel-privacy" aria-labelledby="settings-tab-privacy" className="flex flex-col gap-4 px-1">
         <div className="flex flex-col gap-2">
           <ToggleRow label="外部画像を読み込まない" value={blockImages} onChange={setBlockImages} />
           <p className="max-w-[72ch] text-xs leading-relaxed opacity-70">
@@ -721,14 +745,14 @@ export function SettingsOverlay() {
         )}
 
         {activeSection === "data" && (
-        <div className="flex flex-col gap-4 px-1">
+        <div role="tabpanel" id="settings-panel-data" aria-labelledby="settings-tab-data" className="flex flex-col gap-4 px-1">
         <HistoryRetentionSection />
         <DataDirSection />
         </div>
         )}
 
         {activeSection === "update" && (
-        <div className="flex flex-col gap-4 px-1">
+        <div role="tabpanel" id="settings-panel-update" aria-labelledby="settings-tab-update" className="flex flex-col gap-4 px-1">
         <UpdateSection onNoUpdate={showNoUpdate} />
         </div>
         )}
@@ -736,7 +760,12 @@ export function SettingsOverlay() {
 
 
       {noUpdateOpen && (
-        <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/30 p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="更新はありません"
+          className="absolute inset-0 z-30 flex items-center justify-center bg-black/30 p-4"
+        >
           <div className="panel-bg flex flex-col items-stretch gap-2 rounded-lg border border-black/15 p-4 text-sm shadow-xl ring-1 ring-black/5 dark:border-white/15 dark:ring-white/5">
             <p className="font-semibold">更新はありません</p>
             <p className="text-xs opacity-70">お使いのバージョンは最新です</p>

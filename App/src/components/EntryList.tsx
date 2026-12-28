@@ -196,7 +196,7 @@ export function EntryList({ useStore = useEntriesStore }: { useStore?: EntriesSt
     <div
       key={starredOnly ? "starred" : "all"}
       ref={scrollRef}
-      className={`timeline-enter entry-list-scroll h-full overflow-y-auto px-2 py-1 text-sm ${
+      className={`timeline-enter entry-list-scroll h-full overflow-y-auto px-2 py-1 text-sm [scrollbar-gutter:stable] ${
         revealing ? "list-reveal" : ""
       }`}
     >

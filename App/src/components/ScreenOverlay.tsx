@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, type CSSProperties, type ReactNode } from "react";
 import { useUiStore, type Screen } from "../stores/uiStore";
 import { CloseIcon } from "./icons";
 
@@ -17,10 +17,20 @@ export function ScreenOverlay({ screen, title, headerActions, style, children }:
   const goHome = useUiStore((s) => s.goHome);
   const isActive = activeScreen === screen;
 
+  useEffect(() => {
+    if (!isActive) return;
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing) return;
+      goHome();
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isActive, goHome]);
+
   return (
     <div
       style={style}
-      className={`screen-overlay panel-bg absolute inset-0 z-10 flex flex-col transition-all duration-200 ease-out ${
+      className={`screen-overlay panel-bg absolute inset-0 z-10 flex flex-col transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
         isActive ? "translate-x-0 opacity-100" : "translate-x-3 opacity-0 pointer-events-none"
       }`}
       inert={!isActive}

@@ -159,7 +159,7 @@ export function EntryRow({ entry, mode, feedTitle, feedIconUrl, cardSize, showDe
     <button
       type="button"
       onClick={handleToggleStar}
-      className={`flex shrink-0 self-start items-center rounded p-1.5 transition-colors duration-150 active:bg-black/10 dark:active:bg-white/10 ${
+      className={`flex shrink-0 self-start items-center rounded-full p-1.5 transition-colors duration-150 active:bg-black/10 dark:active:bg-white/10 ${
         entry.is_starred ? "accent-text" : "opacity-60 hover:opacity-100"
       }`}
       aria-label={entry.is_starred ? "スターを外す" : "スターを付ける"}
@@ -172,7 +172,7 @@ export function EntryRow({ entry, mode, feedTitle, feedIconUrl, cardSize, showDe
     <button
       type="button"
       onClick={handleDelete}
-      className="flex shrink-0 items-center rounded p-0.5 opacity-60 transition-colors duration-150 hover:opacity-100 hover:text-red-500 active:bg-black/10 dark:active:bg-white/10"
+      className="flex shrink-0 items-center rounded-full p-1 opacity-60 transition-colors duration-150 hover:bg-red-500/10 hover:text-red-500 hover:opacity-100 active:bg-black/10 dark:active:bg-white/10"
       aria-label="ゴミ箱に移動"
       title="ゴミ箱に移動"
     >
@@ -290,7 +290,7 @@ export function EntryRow({ entry, mode, feedTitle, feedIconUrl, cardSize, showDe
           {lampDot}
           <MarqueeTitle text={title} className="flex-1" textClassName={entry.is_read ? "" : "font-medium"} />
           {feedTitle && (
-            <span className="accent-text max-w-[30%] shrink-0 truncate text-[10px]">{feedTitle}</span>
+            <span className="accent-text max-w-[30%] shrink-0 truncate text-xs">{feedTitle}</span>
           )}
           {starButton}
           {deleteButton}
@@ -309,7 +309,7 @@ export function EntryRow({ entry, mode, feedTitle, feedIconUrl, cardSize, showDe
         {lampDot}
         <MarqueeTitle text={title} className="flex-1" textClassName={entry.is_read ? "" : "font-medium"} />
         {feedTitle && (
-          <span className="accent-text max-w-[30%] shrink-0 truncate text-[10px]">{feedTitle}</span>
+          <span className="accent-text max-w-[30%] shrink-0 truncate text-xs">{feedTitle}</span>
         )}
         {starButton}
         {deleteButton}

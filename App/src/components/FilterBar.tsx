@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SVGProps } from "react";
 import { useEntriesStore } from "../stores/entriesStore";
 import { useAppearanceStore } from "../stores/appearanceStore";
@@ -57,8 +57,8 @@ function IconButton({
       onClick={onClick}
       data-hue={hue}
       data-opens-screen={opensScreen ? "" : undefined}
-      className={`icon-button accent-text relative flex min-h-7 min-w-7 shrink-0 items-center justify-center rounded transition-colors duration-150 active:bg-black/10 dark:active:bg-white/10 ${
-        showLabel ? "flex-col gap-0.5 px-1.5 py-1" : "p-1"
+      className={`icon-button accent-text relative flex min-h-7 min-w-7 shrink-0 items-center justify-center transition-colors duration-150 active:bg-black/10 dark:active:bg-white/10 ${
+        showLabel ? "flex-col gap-0.5 rounded px-1.5 py-1" : "rounded-full p-1"
       } ${active ? "accent-bg-soft" : "hover:bg-black/5 dark:hover:bg-white/5"} ${className}`}
       aria-label={label}
       aria-pressed={active}
@@ -96,6 +96,37 @@ export function FilterBar() {
     }
   }
 
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (!isTimeline || e.isComposing || e.defaultPrevented) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        setSearchOpen(true);
+        requestAnimationFrame(() => searchInputRef.current?.focus());
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      const inEditable =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        Boolean(target?.isContentEditable);
+      if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !inEditable) {
+        e.preventDefault();
+        setSearchOpen(true);
+        requestAnimationFrame(() => searchInputRef.current?.focus());
+        return;
+      }
+      if (e.key === "Escape" && searchOpen && document.activeElement === searchInputRef.current) {
+        e.preventDefault();
+        setSearchOpen(false);
+        searchInputRef.current?.blur();
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isTimeline, searchOpen]);
+
   const dragRegion = !positionLocked && !titleBarVisible ? true : undefined;
 
   return (
@@ -106,7 +137,7 @@ export function FilterBar() {
 
       {import.meta.env.DEV && (
         <span
-          className="dev-pill shrink-0 rounded accent-bg-soft accent-text px-1.5 py-0.5 text-[10px] font-semibold leading-none"
+          className="dev-pill shrink-0 rounded-full accent-bg-soft accent-text px-1.5 py-0.5 text-xs font-semibold leading-none"
           title="開発ビルドです"
         >
           開発版
@@ -140,7 +171,7 @@ export function FilterBar() {
 
       <div className="contents" inert={!isTimeline}>
 
-      <div className="segmented flex gap-0.5 rounded bg-black/5 p-0.5 dark:bg-white/5">
+      <div className={`segmented flex gap-0.5 rounded bg-black/5 p-0.5 transition-opacity duration-150 dark:bg-white/5 ${!isTimeline ? "opacity-40" : ""}`}>
         <button
           type="button"
           onClick={() => markAllRead()}
@@ -168,7 +199,7 @@ export function FilterBar() {
           setStarredOnly(!starredOnly);
         }}
         active={starredOnly}
-        className="ml-auto"
+        className={`ml-auto ${!isTimeline && activeScreen !== "discover" ? "opacity-40" : ""}`}
         label={starredOnly ? "ブックマークの絞り込みを解除" : "ブックマークのみ表示"}
         shortLabel="ブクマ"
         showLabel={showIconLabels}
@@ -181,6 +212,7 @@ export function FilterBar() {
       <IconButton
         onClick={toggleSearch}
         active={searchOpen || searchQuery.length > 0}
+        className={!isTimeline ? "opacity-40" : ""}
         label={searchOpen ? "検索欄を閉じる" : "記事を検索"}
         shortLabel="検索"
         showLabel={showIconLabels}
@@ -211,9 +243,9 @@ export function FilterBar() {
 
       <div className="contents" inert={!isTimeline}>
       <div
-        className={`w-full overflow-hidden transition-all duration-200 ease-out ${
+        className={`w-full overflow-hidden transition-[max-height,opacity,margin] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
           searchOpen ? "mt-1 max-h-10 opacity-100" : "max-h-0 opacity-0"
-        }`}
+        } ${!isTimeline && searchOpen ? "opacity-40" : ""}`}
         inert={!searchOpen}
       >
         <div className="relative">

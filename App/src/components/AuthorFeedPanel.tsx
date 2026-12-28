@@ -47,6 +47,16 @@ export function AuthorFeedPanel({
     };
   }, [articleUrl]);
 
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing) return;
+      e.preventDefault();
+      onClose();
+    }
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
+  }, [onClose]);
+
   const alreadySubscribed =
     registered ||
     (!!preview && feeds.some((f) => f.url === preview.feed_url));
@@ -72,7 +82,7 @@ export function AuthorFeedPanel({
             {preview ? `${preview.feed_title}` : "著者・サイトの記事一覧"}
           </div>
           {preview && (
-            <div className="truncate text-[10px] opacity-60">{preview.feed_url}</div>
+            <div className="truncate text-xs opacity-60">{preview.feed_url}</div>
           )}
         </div>
         {preview && (
@@ -96,9 +106,9 @@ export function AuthorFeedPanel({
         </button>
       </div>
 
-      <div className="mt-2 min-h-0 flex-1 overflow-y-auto">
-        {loading && <p className="py-4 text-center text-xs opacity-60">記事一覧を取得中...</p>}
-        {error && <p className="py-2 text-xs text-red-500">{error}</p>}
+      <div className="mt-2 min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
+        {loading && <p className="py-4 text-center text-xs opacity-60" role="status">記事一覧を取得中...</p>}
+        {error && <p className="py-2 text-xs text-red-500 [overflow-wrap:anywhere]">{error}</p>}
         {preview && preview.articles.length === 0 && (
           <p className="py-4 text-center text-xs opacity-60">記事が見つかりませんでした</p>
         )}
@@ -117,12 +127,12 @@ export function AuthorFeedPanel({
                         : "border-black/5 bg-black/[0.03] hover:bg-black/[0.06] dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.07]"
                     }`}
                   >
-                    <div className="text-xs font-medium leading-snug">{article.title}</div>
+                    <div className="text-xs font-medium leading-snug [overflow-wrap:anywhere]">{article.title}</div>
                     {article.summary && (
-                      <p className="line-clamp-2 text-[11px] opacity-70">{article.summary}</p>
+                      <p className="line-clamp-2 text-xs opacity-70">{article.summary}</p>
                     )}
                     {article.published_at && (
-                      <div className="text-[10px] opacity-55 tabular-nums">
+                      <div className="text-xs opacity-55 tabular-nums">
                         {formatPublished(article.published_at)}
                       </div>
                     )}

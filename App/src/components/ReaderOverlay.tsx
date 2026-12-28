@@ -139,6 +139,17 @@ export function ReaderOverlay() {
     if (copyResetTimer.current) window.clearTimeout(copyResetTimer.current);
   }, [readerEntryId]);
 
+  useEffect(() => {
+    if (!isReaderActive || !settingsOpen || authorFeedOpen) return;
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing) return;
+      e.preventDefault();
+      setSettingsOpen(false);
+    }
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
+  }, [isReaderActive, settingsOpen, authorFeedOpen]);
+
   const html = useMemo(() => {
     const raw = entry?.content_html || entry?.summary || "";
     if (!raw) return "";
@@ -408,12 +419,12 @@ export function ReaderOverlay() {
       {settingsOpen && (
         <div className="shrink-0 border-b border-black/10 bg-black/[0.03] px-3 py-2 dark:border-white/10 dark:bg-white/[0.03]">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[10px] font-medium opacity-70">文字設定</span>
+            <span className="text-xs font-medium opacity-70">文字設定</span>
             <button
               type="button"
               onClick={() => setSettingsOpen(false)}
               aria-label="文字設定を閉じる"
-              className="flex items-center gap-1 rounded bg-black/5 px-1.5 py-0.5 text-[10px] opacity-70 transition-colors duration-150 hover:bg-black/10 hover:opacity-100 active:bg-black/15 dark:bg-white/5 dark:hover:bg-white/10 dark:active:bg-white/15"
+              className="flex items-center gap-1 rounded bg-black/5 px-1.5 py-0.5 text-xs opacity-70 transition-colors duration-150 hover:bg-black/10 hover:opacity-100 active:bg-black/15 dark:bg-white/5 dark:hover:bg-white/10 dark:active:bg-white/15"
             >
               <CloseIcon className="h-3 w-3" />
               閉じる
@@ -427,7 +438,7 @@ export function ReaderOverlay() {
         key={entry?.id ?? "none"}
         ref={scrollRefFn}
         style={readerVars}
-        className="allow-text-selection min-h-0 flex-1 overflow-y-auto p-3 text-sm"
+        className="allow-text-selection min-h-0 flex-1 overflow-y-auto p-3 text-sm [scrollbar-gutter:stable]"
       >
         {!entry ? (
           <p className="p-1 text-xs opacity-60">記事を読み込めませんでした</p>
@@ -462,7 +473,7 @@ export function ReaderOverlay() {
                         ブラウザで開く
                       </button>
                     </div>
-                    <p className="text-xs text-red-500">{fetchError}</p>
+                    <p className="text-xs text-red-500 [overflow-wrap:anywhere]">{fetchError}</p>
                   </>
                 ) : (
                   <p className="opacity-80">全文を取得しています...</p>

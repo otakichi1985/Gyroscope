@@ -44,7 +44,7 @@ function breakdown(data: Record<string, number>, label: string) {
   const entries = Object.entries(data).slice(0, 6);
   if (entries.length === 0) return null;
   return (
-    <div key={label} className="text-[11px] leading-5">
+    <div key={label} className="text-xs leading-5">
       <span className="opacity-50">{label}: </span>
       <span className="opacity-75">{entries.map(([key, value]) => `${key} ${value}`).join(" / ")}</span>
     </div>
@@ -151,7 +151,7 @@ export function DigestOverlay() {
 
   return (
     <ScreenOverlay screen="digest" title={data ? `ダイジェスト ${data.date}` : "ダイジェスト"}>
-      <div className="flex shrink-0 items-center gap-2 border-b border-black/10 px-2 py-1 text-[11px] dark:border-white/10">
+      <div className="flex shrink-0 items-center gap-2 border-b border-black/10 px-2 py-1 text-xs dark:border-white/10">
         {dates.length > 1 &&
           dates.slice(0, 5).map((d) => (
             <button
@@ -172,9 +172,9 @@ export function DigestOverlay() {
         )}
       </div>
 
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-3 py-2 text-sm">
-        {error && <p className="mb-2 text-xs text-red-500">{error}</p>}
-        {loading && <p className="text-xs opacity-60">読み込み中...</p>}
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-3 py-2 text-sm [scrollbar-gutter:stable]">
+        {error && <p className="mb-2 text-xs text-red-500 [overflow-wrap:anywhere]">{error}</p>}
+        {loading && <p className="text-xs opacity-60" role="status">読み込み中...</p>}
 
         {!loading && !data && !error && (
           <div className="px-1 py-6 text-xs leading-6 opacity-70">
@@ -192,9 +192,9 @@ export function DigestOverlay() {
               <section key={section.name} className="mb-4">
                 <h3 className="mb-1 flex items-baseline gap-2 text-sm font-semibold">
                   {section.name}
-                  <span className="text-[10px] font-normal opacity-50">{section.items.length}件</span>
+                  <span className="text-xs font-normal tabular-nums opacity-50">{section.items.length}件</span>
                 </h3>
-                {section.gist && <p className="mb-2 text-[11px] leading-5 opacity-60">{section.gist}</p>}
+                {section.gist && <p className="mb-2 text-xs leading-5 opacity-60">{section.gist}</p>}
                 <ul>
                   {section.items.map((item) => {
                     const isStarred = starred[item.id] ?? item.star;
@@ -225,14 +225,14 @@ export function DigestOverlay() {
                           >
                             {item.title}
                           </button>
-                          <div className="text-[10px] opacity-50">
+                          <div className="text-xs opacity-50">
                             {item.site}
                             {isStarred && (
-                              <span className="ml-1.5 text-amber-600 dark:text-amber-400">★推し</span>
+                              <span className="ml-1.5 text-amber-600 dark:text-amber-400">★ブックマーク</span>
                             )}
                             {isRead && <span className="ml-1.5">既読</span>}
                           </div>
-                          {item.note && <div className="mt-0.5 text-[11px] leading-5 opacity-75">{item.note}</div>}
+                          {item.note && <div className="mt-0.5 text-xs leading-5 opacity-75">{item.note}</div>}
                         </div>
                         <div className="flex shrink-0 items-center gap-0.5 pt-0.5">
                           <button
@@ -266,12 +266,12 @@ export function DigestOverlay() {
 
             {data.dropped.length > 0 && (
               <details className="mt-2 border-t border-black/10 pt-2 dark:border-white/10">
-                <summary className="cursor-pointer text-[11px] opacity-60">
+                <summary className="cursor-pointer text-xs opacity-60">
                   除外した {data.dropped.length}件
                 </summary>
                 <ul className="mt-1">
                   {data.dropped.map((row) => (
-                    <li key={row.title} className="py-0.5 text-[11px] opacity-50">
+                    <li key={row.title} className="py-0.5 text-xs opacity-50">
                       {row.title} — {row.reason}
                     </li>
                   ))}
@@ -280,7 +280,7 @@ export function DigestOverlay() {
             )}
 
             <details className="mt-2 border-t border-black/10 pt-2 dark:border-white/10">
-              <summary className="cursor-pointer text-[11px] opacity-60">今日の内訳</summary>
+              <summary className="cursor-pointer text-xs opacity-60">今日の内訳</summary>
               <div className="mt-1">
                 {breakdown(data.trend.folders, "ジャンル")}
                 {breakdown(data.trend.sites, "サイト")}

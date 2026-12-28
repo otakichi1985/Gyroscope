@@ -54,7 +54,7 @@ export function UpdateNoticePopup() {
           type="button"
           onClick={dismissUpdateNotice}
           aria-label="お知らせを閉じる"
-          className="shrink-0 rounded p-1 opacity-60 transition-colors duration-150 hover:bg-black/10 hover:opacity-100 active:bg-black/20 dark:hover:bg-white/10 dark:active:bg-white/20"
+          className="shrink-0 rounded-full p-1 opacity-60 transition-colors duration-150 hover:bg-black/10 hover:opacity-100 active:bg-black/20 dark:hover:bg-white/10 dark:active:bg-white/20"
         >
           <CloseIcon className="h-3.5 w-3.5" />
         </button>

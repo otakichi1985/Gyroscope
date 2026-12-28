@@ -61,7 +61,7 @@
   }
   72%,
   100% {
-    transform: translateY(calc(100vh + 32px));
+    transform: translateY(calc(100dvh + 32px));
   }
 }
 @media (prefers-reduced-motion: reduce) {

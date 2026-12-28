@@ -64,7 +64,7 @@ export function TimelineToolbar({ useStore = useEntriesStore }: { useStore?: Ent
           />
         </button>
         {toast && (
-          <div className="timeline-enter absolute left-0 top-full z-20 mt-1 whitespace-nowrap rounded bg-black/80 px-2 py-1 text-[11px] text-white shadow-md dark:bg-white/90 dark:text-black">
+          <div className="timeline-enter absolute left-0 top-full z-20 mt-1 whitespace-nowrap rounded bg-black/80 px-2 py-1 text-xs text-white shadow-md dark:bg-white/90 dark:text-black">
             {toast}
           </div>
         )}

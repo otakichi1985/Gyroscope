@@ -33,10 +33,21 @@ export function TrashOverlay() {
         削除したブックマークは30日間ここに残ります。その後は自動的に完全削除されます
       </div>
 
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-2 text-sm">
-        {error && <p className="p-1 text-xs text-red-500">{error}</p>}
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-2 text-sm [scrollbar-gutter:stable]">
+        {error && (
+          <div className="mb-2 flex items-center justify-between gap-2 rounded bg-red-500/10 px-2 py-1.5 text-xs text-red-600 dark:text-red-400">
+            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{error}</span>
+            <button
+              type="button"
+              onClick={() => void refresh()}
+              className="shrink-0 rounded bg-red-500/15 px-2 py-0.5 font-medium transition-colors duration-150 hover:bg-red-500/25"
+            >
+              再試行
+            </button>
+          </div>
+        )}
         {loading && entries.length === 0 ? (
-          <p className="p-1 text-xs opacity-60">読み込み中...</p>
+          <p className="p-1 text-xs opacity-60" role="status">読み込み中...</p>
         ) : entries.length === 0 ? (
           <StatePanel
             icon={<TrashIcon className="h-7 w-7" />}

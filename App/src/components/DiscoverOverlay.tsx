@@ -128,6 +128,7 @@ export function DiscoverOverlay() {
   const [readerError, setReaderError] = useState<string | null>(null);
   const [authorFeedOpen, setAuthorFeedOpen] = useState(false);
   const fullTextFetchRef = useRef<string | null>(null);
+  const lastSearchRunRef = useRef<(() => Promise<ScoredSource[]>) | null>(null);
 
   const existingHosts = new Set(
     feeds.flatMap((f) => [f.url, f.site_url ?? ""]).map(hostOf).filter(Boolean),
@@ -209,6 +210,7 @@ export function DiscoverOverlay() {
   }
 
   async function runSearch(run: () => Promise<ScoredSource[]>) {
+    lastSearchRunRef.current = run;
     setLoading(true);
     setError(null);
     setResults(null);
@@ -267,6 +269,18 @@ export function DiscoverOverlay() {
     window.addEventListener("auxclick", onAuxClick, true);
     return () => window.removeEventListener("auxclick", onAuxClick, true);
   }, [activeScreen, reader]);
+
+  useEffect(() => {
+    if (activeScreen !== "discover" || !reader || authorFeedOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing) return;
+      e.preventDefault();
+      fullTextFetchRef.current = null;
+      setReader(null);
+    }
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [activeScreen, reader, authorFeedOpen]);
 
   const legacyMigrated = useRef(false);
   useEffect(() => {
@@ -377,7 +391,7 @@ export function DiscoverOverlay() {
 
   return (
     <ScreenOverlay screen="discover" title="サイトを探す">
-      <div ref={resultsScrollRef} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 text-sm">
+      <div ref={resultsScrollRef} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 text-sm [scrollbar-gutter:stable]">
 
         <section className="flex flex-col gap-1.5">
           <form onSubmit={handleSearch} className="flex min-w-0 gap-1">
@@ -434,7 +448,7 @@ export function DiscoverOverlay() {
         {results !== null && !loading && (
           <section className="flex flex-col gap-1.5 rounded bg-black/[0.025] p-2 dark:bg-white/[0.025]">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="text-[10px] opacity-60">並び順</span>
+              <span className="text-xs opacity-60">並び順</span>
               <div className="segmented flex gap-0.5 rounded bg-black/5 p-0.5 dark:bg-white/5">
                 {SORTS.map(([value, label]) => (
                   <button
@@ -450,7 +464,7 @@ export function DiscoverOverlay() {
                   </button>
                 ))}
               </div>
-              <span className="text-[10px] opacity-60">サイズ</span>
+              <span className="text-xs opacity-60">サイズ</span>
               <div className="segmented flex gap-0.5 rounded bg-black/5 p-0.5 dark:bg-white/5">
                 {SIZES.map(([value, label]) => (
                   <button
@@ -484,12 +498,12 @@ export function DiscoverOverlay() {
                     }`}
                   >
                     絞り込み
-                    {activeFilterCount > 0 && <span className="text-[10px] opacity-80">({activeFilterCount})</span>}
+                    {activeFilterCount > 0 && <span className="text-xs tabular-nums opacity-80">({activeFilterCount})</span>}
                     <ChevronDownIcon className={`h-3 w-3 transition-transform duration-150 ${filtersOpen ? "rotate-180" : ""}`} />
                   </button>
                 );
               })()}
-              <span className="ml-auto shrink-0 text-[10px] opacity-60" role="status" aria-live="polite">
+              <span className="ml-auto shrink-0 text-xs tabular-nums opacity-60" role="status" aria-live="polite">
                 {visibleResults?.length ?? 0}件 / 全{results.length}件
               </span>
             </div>
@@ -528,7 +542,7 @@ export function DiscoverOverlay() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1">
-                  <span className="text-[10px] opacity-60">記事の種類</span>
+                  <span className="text-xs opacity-60">記事の種類</span>
                   {KINDS.map(([value, label]) => (
                     <button
                       key={value}
@@ -547,7 +561,7 @@ export function DiscoverOverlay() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1">
-                  <span className="text-[10px] opacity-60">候補の状態</span>
+                  <span className="text-xs opacity-60">候補の状態</span>
                   {AVAILABILITIES.map(([value, label]) => (
                     <button
                       key={value}
@@ -569,7 +583,20 @@ export function DiscoverOverlay() {
           </section>
         )}
 
-        {error && <p className="text-xs text-red-500">{error}</p>}
+        {error && (
+          <div className="flex items-center justify-between gap-2 rounded bg-red-500/10 px-2.5 py-2 text-xs text-red-600 dark:text-red-400">
+            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{error}</span>
+            {lastSearchRunRef.current && (
+              <button
+                type="button"
+                onClick={() => lastSearchRunRef.current && void runSearch(lastSearchRunRef.current)}
+                className="shrink-0 rounded bg-red-500/15 px-2 py-0.5 font-medium transition-colors duration-150 hover:bg-red-500/25"
+              >
+                再試行
+              </button>
+            )}
+          </div>
+        )}
         {notice && (
           <p
             className="rounded bg-emerald-500/15 px-3 py-2 text-xs font-medium text-emerald-800 dark:text-emerald-300"
@@ -578,7 +605,7 @@ export function DiscoverOverlay() {
             {notice}
           </p>
         )}
-        {loading && <p className="text-xs opacity-60">読み込み中...</p>}
+        {loading && <p className="text-xs opacity-60" role="status">読み込み中...</p>}
 
         {results === null && !loading && (
           <p className="rounded border border-dashed border-black/15 px-3 py-8 text-center text-xs opacity-50 dark:border-white/15">
@@ -650,7 +677,7 @@ export function DiscoverOverlay() {
                         <div className="accent-text mt-0.5 truncate text-xs">{source.domain}</div>
                         <div className="mt-1 flex flex-wrap items-center gap-1">
                           <span
-                            className={`rounded px-1 text-[10px] font-medium ${
+                            className={`rounded-full px-1.5 py-0.5 text-xs font-medium leading-none ${
                               source.feed_available
                                 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                                 : "bg-neutral-500/15 text-neutral-600 dark:text-neutral-300"
@@ -658,8 +685,8 @@ export function DiscoverOverlay() {
                           >
                             {source.feed_available ? "RSS登録可" : "RSSなし"}
                           </span>
-                          <span className="text-[10px] opacity-60">{source.bookmark_count} users</span>
-                          {already && <span className="text-[10px] opacity-50">登録済み</span>}
+                          <span className="text-xs tabular-nums opacity-60">{source.bookmark_count} users</span>
+                          {already && <span className="text-xs opacity-50">登録済み</span>}
                         </div>
                         {source.reasons.filter((reason) => !NOISE_REASON.test(reason)).length > 0 && (
                           <div className="mt-1 flex flex-wrap gap-1">
@@ -668,7 +695,7 @@ export function DiscoverOverlay() {
                               .map((reason) => (
                                 <span
                                   key={reason}
-                                  className="accent-bg-soft accent-text rounded px-1 text-[10px] font-medium opacity-80"
+                                  className="accent-bg-soft accent-text rounded-full px-1.5 py-0.5 text-xs font-medium leading-none opacity-80"
                                 >
                                   {reason}
                                 </span>
@@ -683,7 +710,7 @@ export function DiscoverOverlay() {
                           event.stopPropagation();
                           handleSaveArticle(source);
                         }}
-                        className={`shrink-0 rounded p-1 transition-colors duration-150 active:bg-black/10 dark:active:bg-white/10 ${
+                        className={`shrink-0 rounded-full p-1.5 transition-colors duration-150 active:bg-black/10 dark:active:bg-white/10 ${
                           savedUrls.has(source.url)
                             ? "accent-text"
                             : "opacity-50 hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/5"
@@ -753,7 +780,7 @@ export function DiscoverOverlay() {
             </ul>
           ))}
 
-        <p className="text-center text-[10px] opacity-40">
+        <p className="text-center text-xs opacity-50">
           検索結果は「はてなブックマーク」のデータを使用しています
         </p>
       </div>
@@ -832,7 +859,7 @@ export function DiscoverOverlay() {
             </button>
             </div>
           </div>
-          <div ref={readerScrollRef} style={readerVars} className="mt-3 min-h-0 flex-1 overflow-y-auto">
+          <div ref={readerScrollRef} style={readerVars} className="mt-3 min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
             {readerFetching && (
               <p className="mb-2 text-xs opacity-60" role="status">
                 全文を取得中...
@@ -840,7 +867,7 @@ export function DiscoverOverlay() {
             )}
             {readerError && (
               <div className="flex flex-col gap-2">
-                <p className="text-xs text-red-500">{readerError}</p>
+                <p className="text-xs text-red-500 [overflow-wrap:anywhere]">{readerError}</p>
                 <button
                   type="button"
                   onClick={() => void openUrl(reader.url)}

@@ -7,7 +7,7 @@ export function PaneBar() {
   const setDirection = usePanesStore((s) => s.setDirection);
 
   return (
-    <div className="pane-bar flex shrink-0 flex-wrap items-center gap-1 border-b border-black/10 px-2 py-0.5 text-[11px] dark:border-white/10">
+    <div className="pane-bar flex shrink-0 flex-wrap items-center gap-1 border-b border-black/10 px-2 py-0.5 text-xs dark:border-white/10">
       <button
         type="button"
         onClick={toggleDual}

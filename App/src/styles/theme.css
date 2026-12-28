@@ -72,3 +72,17 @@
 .dark .skin-swatch-frame {
   background-color: rgb(0 0 0 / 0.24);
 }
+
+/* カラーテーマ候補のミニプレビュー（背景色・文字線・アクセント色のバランス）。 */
+.skin-preview {
+  background-color: rgb(var(--preview-bg-light));
+}
+.dark .skin-preview {
+  background-color: rgb(var(--preview-bg-dark));
+}
+.skin-preview-line {
+  background-color: rgb(0 0 0 / 0.35);
+}
+.dark .skin-preview-line {
+  background-color: rgb(255 255 255 / 0.45);
+}

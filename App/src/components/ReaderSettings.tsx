@@ -63,7 +63,7 @@ function SegmentedGroup<T extends string>({
 }) {
   return (
     <div className="min-w-0">
-      <div className="mb-1 text-[10px] font-medium opacity-70">{label}</div>
+      <div className="mb-1 text-xs font-medium opacity-70">{label}</div>
       <div className="flex gap-0.5 rounded bg-black/5 p-0.5 dark:bg-white/5">
         {options.map(({ id, label: optionLabel }) => (
           <button
@@ -185,7 +185,7 @@ export function ReaderSettingsControls() {
         />
       )}
       <div className="flex flex-col gap-1.5 border-t border-black/10 pt-2 dark:border-white/10">
-        <div className="text-[10px] font-medium opacity-70">配色（要素ごと）</div>
+        <div className="text-xs font-medium opacity-70">配色（要素ごと）</div>
         {COLOR_ROWS.map(({ key, label }) => (
           <ColorRow
             key={key}

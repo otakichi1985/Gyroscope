@@ -154,7 +154,7 @@ export function FeedPicker({ feeds, filterFeedId, filterFolder, onSelectAll, onS
               ))}
               {folders.map((folder) => (
                 <div key={folder} className="mt-1 border-t border-black/10 pt-1 dark:border-white/10">
-                  <div className="px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                  <div className="px-2 py-0.5 text-xs font-medium tracking-wide text-neutral-500 dark:text-neutral-400">
                     {folder}
                   </div>
                   {feedsByFolder.get(folder)!.map((feed) => (

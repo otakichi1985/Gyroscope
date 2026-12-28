@@ -123,6 +123,7 @@ export function FeedManager() {
   const [addError, setAddError] = useState<string | null>(null);
   const [opmlMessage, setOpmlMessage] = useState<string | null>(null);
   const [opmlError, setOpmlError] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
   useEffect(() => {
     refresh();
@@ -172,7 +173,7 @@ export function FeedManager() {
   }
 
   return (
-    <div ref={scrollRef} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 text-sm">
+    <div ref={scrollRef} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 text-sm [scrollbar-gutter:stable]">
       <div className="flex gap-1">
         <button
           type="button"
@@ -212,8 +213,19 @@ export function FeedManager() {
           {adding ? "..." : "追加"}
         </button>
       </form>
-      {addError && <p className="text-xs text-red-500">{addError}</p>}
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {addError && <p className="text-xs text-red-500 [overflow-wrap:anywhere]">{addError}</p>}
+      {error && (
+        <div className="flex items-center justify-between gap-2 rounded bg-red-500/10 px-2 py-1.5 text-xs text-red-600 dark:text-red-400">
+          <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{error}</span>
+          <button
+            type="button"
+            onClick={() => void refresh()}
+            className="shrink-0 rounded bg-red-500/15 px-2 py-0.5 font-medium transition-colors duration-150 hover:bg-red-500/25"
+          >
+            再試行
+          </button>
+        </div>
+      )}
       <p className="text-xs opacity-60">
         記事系サイト以外や、一部サイトからはRSSを取得できない場合があります。BOOTHショップのURL（例:
         https://example.booth.pm/）やYouTubeチャンネルのURL（例:
@@ -224,7 +236,7 @@ export function FeedManager() {
       <GenreManager />
 
       {loading && feeds.length === 0 ? (
-        <p className="opacity-60">読み込み中...</p>
+        <p className="text-xs opacity-60" role="status">読み込み中...</p>
       ) : feeds.length === 0 ? (
         <p className="rounded border border-dashed border-black/15 px-3 py-6 text-center text-xs opacity-50 dark:border-white/15">
           フィードがまだありません
@@ -244,7 +256,7 @@ export function FeedManager() {
                 )}
                 <span className="truncate font-medium">{feed.custom_title ?? feed.title ?? feed.url}</span>
                 {feed.source_type === "booth" && (
-                  <span className="accent-bg-soft accent-text shrink-0 rounded px-1 text-[10px] font-medium">
+                  <span className="accent-bg-soft accent-text shrink-0 rounded-full px-1.5 py-0.5 text-xs font-medium leading-none">
                     BOOTH
                   </span>
                 )}
@@ -282,7 +294,7 @@ export function FeedManager() {
                 <button
                   type="button"
                   onClick={() => setFeedNotify(feed.id, !feed.notify_enabled)}
-                  className={`flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[10px] transition-colors duration-150 ${
+                  className={`flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs transition-colors duration-150 ${
                     feed.notify_enabled
                       ? "accent-bg-soft accent-text font-medium"
                       : "bg-black/5 opacity-70 hover:opacity-100 dark:bg-white/5"
@@ -297,19 +309,41 @@ export function FeedManager() {
                 <button
                   type="button"
                   onClick={() => refreshFeed(feed.id)}
-                  className="flex shrink-0 items-center rounded p-1 opacity-60 transition-colors duration-150 hover:opacity-100 active:bg-black/10 dark:active:bg-white/10"
+                  className="flex shrink-0 items-center rounded-full p-1 opacity-60 transition-colors duration-150 hover:bg-black/5 hover:opacity-100 active:bg-black/10 dark:hover:bg-white/5 dark:active:bg-white/10"
                   aria-label="更新"
                 >
                   <RefreshIcon className="h-3.5 w-3.5" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => deleteFeed(feed.id)}
-                  className="flex shrink-0 items-center rounded p-1 opacity-60 transition-colors duration-150 hover:opacity-100 active:bg-black/10 dark:active:bg-white/10"
-                  aria-label="削除"
-                >
-                  <TrashIcon className="h-3.5 w-3.5" />
-                </button>
+                {confirmDeleteId === feed.id ? (
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirmDeleteId(null);
+                        void deleteFeed(feed.id);
+                      }}
+                      className="rounded bg-red-600 px-1.5 py-0.5 text-xs font-medium text-white transition-colors duration-150 hover:bg-red-700"
+                    >
+                      削除
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(null)}
+                      className="rounded bg-black/10 px-1.5 py-0.5 text-xs transition-colors duration-150 hover:bg-black/20 dark:bg-white/10 dark:hover:bg-white/20"
+                    >
+                      取消
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteId(feed.id)}
+                    className="flex shrink-0 items-center rounded-full p-1 opacity-60 transition-colors duration-150 hover:bg-red-500/10 hover:text-red-600 hover:opacity-100 active:bg-red-500/20 dark:hover:text-red-400"
+                    aria-label="削除"
+                  >
+                    <TrashIcon className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
             </li>
           ))}
