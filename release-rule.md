@@ -16,6 +16,11 @@
 5. `gh release create <タグ> --title "Gyroscope <タグ>" --notes-file <一時ファイル> App/gyroscope-portable-vX.Y.Z.zip App/dist-portable/gyroscope.exe` で公開する。
 6. `gh release view <タグ> --json assets --jq ".assets[].name"` で2点の存在を確認し、一時ファイルを削除する。
 
+## リリースノートの書き方
+
+- 画面や操作に表れる変化だけを書く。
+- 内部の仕組み・設計名・規約名（例: `Sleek` / `Balanced`・`aria-label`・`role="status"`・CSS 値・リポジトリ内のファイル整理）は書かない。
+
 ## 注意（再発防止の記録）
 
 - `gh release create` に成果物を付け忘れる事故が v0.2.12 で実発生したため、公開後に必ずアセット一覧を確認する。
