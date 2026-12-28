@@ -241,10 +241,13 @@ function App() {
       : {}),
   } as React.CSSProperties;
   const skinStyleClass = skin.visualStyle ? `skin-${skin.visualStyle}` : "";
+  const isStyleSkin = Boolean(skin.visualStyle);
 
   return (
     <div
       style={panelStyle}
+      data-surface={isStyleSkin ? undefined : "sleek"}
+      data-shape={isStyleSkin ? undefined : "balanced"}
       onPointerDown={handleRootPointerDown}
       className={`${isDark ? "dark" : ""} ${skinStyleClass} ${floating ? "skin-floating" : "ring-1 ring-inset ring-black/10 dark:ring-white/10"} ${isIdle ? "app-idle" : ""} panel-bg relative isolate flex h-dvh w-dvw flex-col overflow-hidden ${skin.textLight ? "skin-text-light" : "text-neutral-900"} ${skin.textDark ? "skin-text" : "dark:text-neutral-100"}`}
     >

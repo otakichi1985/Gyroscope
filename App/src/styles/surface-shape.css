@@ -1,0 +1,129 @@
+/*
+ * スタイルテーマ以外（ベーシック・エンジニア・オリジナル）へ適用する
+ * Portal 基準の造形（data-surface="sleek"）と形状（data-shape="balanced"）。
+ * スタイルテーマ（aurora / velvet / terminal / cardinality / ordinary）には
+ * data-surface / data-shape を付与しないため、既存表現・HUD・E2E 契約へ干渉しない。
+ */
+
+[data-surface="sleek"][data-shape="balanced"] {
+  /* 色トークン橋渡し（theme.css の RGB タプルから合成） */
+  --bg-canvas: rgb(var(--panel-rgb-light));
+  --bg-surface: color-mix(in oklch, var(--bg-canvas) 45%, white 55%);
+  --bg-elevated: color-mix(in oklch, var(--bg-canvas) 88%, black 12%);
+  --ink-primary: rgb(var(--text-rgb-light, 23 23 23));
+  --border: color-mix(in oklch, var(--bg-canvas) 82%, var(--ink-primary) 18%);
+  --accent-solid: rgb(var(--accent-rgb-light));
+
+  /* 形状（data-shape="balanced": 角丸 8 / 12 / 16px） */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* 造形（data-surface="sleek": 薄い光と影） */
+  --border-w: 1px;
+  --surface-border-color: color-mix(in oklch, var(--border) 86%, var(--ink-primary) 14%);
+  --shadow-surface:
+    inset 0 1px 0 color-mix(in oklch, white 72%, transparent),
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 6px 18px -10px rgb(0 0 0 / 0.16);
+  --panel-hover-shadow:
+    inset 0 1px 0 color-mix(in oklch, var(--accent-solid) 24%, transparent),
+    0 4px 16px -6px rgb(0 0 0 / 0.2);
+  --shadow-elevated:
+    inset 0 1px 0 color-mix(in oklch, white 76%, transparent),
+    0 18px 40px -12px rgb(0 0 0 / 0.28);
+  --float-bg: color-mix(in oklch, var(--bg-surface) 88%, transparent);
+  --float-backdrop: blur(12px) saturate(135%);
+}
+
+.dark[data-surface="sleek"][data-shape="balanced"] {
+  --bg-canvas: rgb(var(--panel-rgb-dark));
+  --bg-surface: color-mix(in oklch, var(--bg-canvas) 93%, white 7%);
+  --bg-elevated: color-mix(in oklch, var(--bg-canvas) 86%, white 14%);
+  --ink-primary: rgb(var(--text-rgb-dark, 245 245 245));
+  --border: color-mix(in oklch, var(--bg-canvas) 80%, var(--ink-primary) 20%);
+  --accent-solid: rgb(var(--accent-rgb-dark));
+
+  --surface-border-color: color-mix(in oklch, var(--border) 86%, var(--ink-primary) 14%);
+  --shadow-surface:
+    inset 0 1px 0 color-mix(in oklch, var(--ink-primary) 10%, transparent),
+    0 1px 2px rgb(0 0 0 / 0.18),
+    0 6px 20px -10px rgb(0 0 0 / 0.34);
+  --panel-hover-shadow:
+    inset 0 1px 0 color-mix(in oklch, var(--accent-solid) 28%, transparent),
+    0 4px 20px -6px rgb(0 0 0 / 0.42);
+  --shadow-elevated:
+    inset 0 1px 0 color-mix(in oklch, var(--ink-primary) 12%, transparent),
+    0 18px 44px -10px rgb(0 0 0 / 0.48);
+  --float-bg: color-mix(in oklch, var(--bg-surface) 84%, transparent);
+}
+
+/* テーマ色と連動する静的な背景アンビエント光（CSS 完結で 0 JS コスト） */
+[data-surface="sleek"].panel-bg,
+[data-surface="sleek"] .panel-bg {
+  background-image: radial-gradient(
+    70% 35% at 50% -8%,
+    color-mix(in oklch, var(--accent-solid) 11%, transparent),
+    transparent 68%
+  );
+}
+
+/* 上部クローム・区切り線（ぼかしはクロームや浮遊面のみ） */
+[data-surface="sleek"] .app-filterbar,
+[data-surface="sleek"] .timeline-toolbar,
+[data-surface="sleek"] .pane-bar,
+[data-surface="sleek"] .screen-overlay-header {
+  border-color: var(--surface-border-color);
+}
+
+/* カード面（仮想スクロール行には backdrop-filter を付けず 60fps を保つ） */
+[data-surface="sleek"][data-shape="balanced"] .entry-card {
+  background-color: var(--bg-surface);
+  border: var(--border-w) solid var(--surface-border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-surface);
+  transition:
+    box-shadow 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+[data-surface="sleek"][data-shape="balanced"] .entry-card:hover {
+  border-color: color-mix(in oklch, var(--surface-border-color) 75%, var(--accent-solid) 25%);
+  box-shadow: var(--panel-hover-shadow);
+}
+
+[data-shape="balanced"] .entry-compact {
+  border-radius: var(--radius-sm);
+}
+
+[data-shape="balanced"] .segmented,
+[data-shape="balanced"] .picker-trigger,
+[data-shape="balanced"] .pill-button {
+  border-radius: var(--radius-sm);
+}
+
+/* 浮遊お知らせ（ダイアログ面） */
+[data-surface="sleek"][data-shape="balanced"] .update-notice {
+  background-color: var(--float-bg);
+  -webkit-backdrop-filter: var(--float-backdrop);
+  backdrop-filter: var(--float-backdrop);
+  border-color: var(--surface-border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-elevated);
+}
+
+/* ぼかし非対応環境では不透明面へフォールバック */
+@supports not (backdrop-filter: blur(1px)) {
+  [data-surface="sleek"] {
+    --float-bg: var(--bg-surface);
+    --float-backdrop: none;
+  }
+}
+
+/* 動き軽減設定ではホバー時の影変化と移動を抑える */
+@media (prefers-reduced-motion: reduce) {
+  [data-surface="sleek"][data-shape="balanced"] .entry-card:hover {
+    box-shadow: var(--shadow-surface);
+  }
+}

@@ -5,6 +5,7 @@ import "./styles/index.css";
 import "./styles/foundation.css";
 import "./styles/timeline.css";
 import "./styles/theme.css";
+import "./styles/surface-shape.css";
 import "./styles/skins/floating.css";
 import "./styles/skins/cardinality.css";
 import "./styles/skins/ordinary.css";
