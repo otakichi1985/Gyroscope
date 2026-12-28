@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { DEFAULT_SKIN_ID, SKINS } from "../lib/skins";
+import { DEFAULT_SKIN_ID, resolveSkinId } from "../lib/skins";
 
 export type CardSize = "small" | "medium" | "large";
 export type CardGap = "compact" | "normal" | "relaxed";
@@ -100,7 +100,7 @@ function loadAppearance(): StoredAppearance {
       typeof parsed.opacity === "number" && parsed.opacity >= MIN_OPACITY && parsed.opacity <= MAX_OPACITY
         ? parsed.opacity
         : fallback.opacity;
-    const skinId = SKINS.some((s) => s.id === parsed.skinId) ? (parsed.skinId as string) : fallback.skinId;
+    const skinId = resolveSkinId(typeof parsed.skinId === "string" ? parsed.skinId : undefined);
     const cardSize = CARD_SIZES.includes(parsed.cardSize as CardSize) ? (parsed.cardSize as CardSize) : fallback.cardSize;
     const cardGap = CARD_GAPS.includes(parsed.cardGap as CardGap) ? (parsed.cardGap as CardGap) : fallback.cardGap;
     const legacyFontId = typeof parsed.fontId === "string" ? parsed.fontId : "";

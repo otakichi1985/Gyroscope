@@ -7,7 +7,10 @@
   background-color: rgb(var(--panel-rgb-dark));
 }
 
-/* 文字色を持つskinだけ、ダーク時の本文色を差し替える。 */
+/* 文字色を持つskinだけ、ライト／ダーク時の本文色を差し替える。 */
+.skin-text-light {
+  color: rgb(var(--text-rgb-light));
+}
 .dark.skin-text,
 .dark .skin-text {
   color: rgb(var(--text-rgb-dark));

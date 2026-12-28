@@ -143,8 +143,8 @@ describe("回帰チェック: .app-content z-index修正の周辺影響", () => 
     expect(value.length).toBeGreaterThan(0);
   });
 
-  it("モノクロ(非浮遊)スキンでは影響がないことを確認する", async () => {
-    await switchToSkin("モノクロ");
+  it("Neutral(非浮遊)スキンでは影響がないことを確認する", async () => {
+    await switchToSkin("Neutral");
     const state = await browser.execute(() => {
       const appContent = document.querySelector(".app-content");
       const root = document.querySelector(".panel-bg");
@@ -153,7 +153,7 @@ describe("回帰チェック: .app-content z-index修正の周辺影響", () => 
         appContentZIndex: appContent ? getComputedStyle(appContent).zIndex : null,
       };
     });
-    console.log("[regression] mono (non-floating) state:", JSON.stringify(state));
+    console.log("[regression] neutral (non-floating) state:", JSON.stringify(state));
     // Non-floating skins never had the blanket rule applied to begin with
     // (it's scoped to .skin-cardinality / .skin-ordinary only) -- just
     // confirming that holds.

@@ -1,7 +1,7 @@
 import { seedReaderData, unseedReaderData } from "../seed-reader-data.mjs";
 import path from "node:path";
 
-const skinIds = ["mono", "link-amber", "ordinary"];
+const skinIds = ["neutral", "link-amber", "ordinary"];
 
 describe("timeline maintenance surfaces", () => {
   before(async () => { await seedReaderData(); });

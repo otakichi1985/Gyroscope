@@ -27,7 +27,7 @@ const BTN = `button.scroll-to-top-btn`;
 
 // These skins are the ones that reset/were the bug; mono is the neutral
 // baseline. Mirror the ordering so the suite stays readable.
-const SKINS = ["mono", "link-amber", "ordinary", "terminal"];
+const SKINS = ["neutral", "link-amber", "ordinary", "terminal"];
 
 const setSkin = (id) => `(() => { const k=${JSON.stringify(APPEARANCE_KEY)}; let o={}; try{o=JSON.parse(localStorage.getItem(k)||"{}");}catch{} o.skinId=${JSON.stringify(id)}; localStorage.setItem(k,JSON.stringify(o)); return 1; })()`;
 
@@ -72,7 +72,7 @@ describe("to-top button stays fixed bottom-right in every skin when scrolled", (
   });
 
   async function setSkinMono() {
-    await browser.execute(setSkin("mono"));
+    await browser.execute(setSkin("neutral"));
     await browser.execute(() => location.reload());
   }
 

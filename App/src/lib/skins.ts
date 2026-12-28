@@ -1,7 +1,7 @@
 export interface Skin {
   id: string;
   label: string;
-  category: "basic" | "contrast" | "style";
+  category: "basic" | "engineer" | "custom" | "style";
   description: string;
 
   light: string;
@@ -10,6 +10,7 @@ export interface Skin {
   accentLight: string;
   accentDark: string;
 
+  textLight?: string;
   textDark?: string;
 
   dualSwatch?: boolean;
@@ -19,22 +20,26 @@ export interface Skin {
   swatchLight?: string;
   swatchDark?: string;
   visualStyle?: "aurora" | "velvet" | "terminal" | "cardinality" | "ordinary";
+  forcedMode?: "light" | "dark";
 
   floating?: boolean;
 }
 
 export const SKINS: Skin[] = [
+  // ベーシック（既定: Neutral）
   {
-    id: "mono",
-    label: "モノクロ",
+    id: "neutral",
+    label: "Neutral",
     category: "basic",
-    description: "色味を抑えた、最もニュートラルな標準テーマ",
-    light: "245 246 248",
-    dark: "23 23 23",
-    accentLight: "38 38 38",
-    accentDark: "212 212 212",
-    swatchLight: "82 82 91",
-    swatchDark: "212 212 216",
+    description: "指定なし時の標準中立テーマ。背景に薄い青みを残し、鮮やかな意味色と組み合わせた配色",
+    light: "243 244 246",
+    dark: "33 35 38",
+    accentLight: "0 103 206",
+    accentDark: "99 168 255",
+    textLight: "29 31 34",
+    textDark: "222 224 226",
+    swatchLight: "55 145 252",
+    swatchDark: "55 145 252",
   },
   {
     id: "blue",
@@ -108,59 +113,198 @@ export const SKINS: Skin[] = [
     swatchLight: "32 181 170",
     swatchDark: "45 212 191",
   },
+
+  // エンジニア（Project Portal 共有テーマ由来。Solarized は Solarized Next へ置換）
   {
-    id: "solarized",
-    label: "ソーラライズド",
-    category: "basic",
-    description: "Solarizedの生成り色と深い青緑の背景に、青を差した目に優しいテーマ",
-    light: "253 246 227",
-    dark: "0 43 54",
-    // 原色の青(38 139 210)は背景上で4.5:1に届かないため、強調色だけ明度を調整する。
-    accentLight: "28 104 158",
-    accentDark: "88 167 224",
-    textDark: "238 232 213",
-    swatchLight: "38 139 210",
-    swatchDark: "38 139 210",
+    id: "one-dark",
+    label: "One Dark / Light",
+    category: "engineer",
+    description: "Atom / VS Code 定番の青みスレート（#282C34 相当）。視認性と落ち着きの基準点",
+    light: "245 247 249",
+    dark: "39 43 52",
+    accentLight: "18 68 186",
+    accentDark: "102 180 244",
+    textLight: "43 48 58",
+    textDark: "205 211 220",
+    swatchLight: "64 120 242",
+    swatchDark: "97 175 239",
   },
   {
-    id: "contrast",
-    label: "コントラスト・ブルー",
-    category: "contrast",
-    description: "青と補色の橙を組み合わせた高識別テーマ",
-    light: "213 229 252",
-    dark: "12 19 33",
-    accentLight: "154 52 18",
-    accentDark: "251 146 60",
+    id: "catppuccin",
+    label: "Catppuccin",
+    category: "engineer",
+    description: "柔らかいパステル調で目に優しい定番ファミリー。ダークは Mocha、ライトは Latte",
+    light: "237 240 246",
+    dark: "32 33 48",
+    accentLight: "15 89 232",
+    accentDark: "137 180 250",
+    textLight: "45 50 69",
+    textDark: "215 219 237",
+    swatchLight: "30 102 245",
+    swatchDark: "137 180 250",
+  },
+  {
+    id: "catppuccin-frappe",
+    label: "Catppuccin Frappé",
+    category: "engineer",
+    description: "Mocha より一段明るい穏やかなダーク専用テーマ",
+    light: "44 49 65",
+    dark: "44 49 65",
+    accentLight: "157 187 255",
+    accentDark: "157 187 255",
+    textLight: "218 223 239",
+    textDark: "218 223 239",
+    swatchLight: "140 170 238",
+    swatchDark: "140 170 238",
+    forcedMode: "dark",
+  },
+  {
+    id: "tokyo-night",
+    label: "Tokyo Night",
+    category: "engineer",
+    description: "夜空インディゴに青とシアンが映える人気テーマ。Day は落ち着いた淡青グレー",
+    light: "227 231 240",
+    dark: "29 35 51",
+    accentLight: "0 91 195",
+    accentDark: "128 169 254",
+    textLight: "34 42 64",
+    textDark: "207 217 238",
+    swatchLight: "46 125 233",
+    swatchDark: "122 162 247",
+  },
+  {
+    id: "nord",
+    label: "Nord",
+    category: "engineer",
+    description: "北欧スレートと氷青（Frost）の低彩度・低疲労パレット",
+    light: "235 239 244",
+    dark: "42 49 60",
+    accentLight: "70 104 145",
+    accentDark: "147 203 219",
+    textLight: "41 49 61",
+    textDark: "225 231 237",
+    swatchLight: "94 129 172",
+    swatchDark: "136 192 208",
+  },
+  {
+    id: "gruvbox",
+    label: "Gruvbox",
+    category: "engineer",
+    description: "暖色ブラウンとクリーム紙のレトロ定番。長時間の読書で青色光を抑えたいときに",
+    light: "248 240 216",
+    dark: "44 40 37",
+    accentLight: "175 58 2",
+    accentDark: "247 149 86",
+    textLight: "51 44 38",
+    textDark: "232 219 194",
+    swatchLight: "175 58 2",
+    swatchDark: "254 128 25",
+  },
+  {
+    id: "rose-pine",
+    label: "Rosé Pine",
+    category: "engineer",
+    description: "紫みを帯びた落ち着いた夜色と、淡い生成り Dawn にローズを差すパレット",
+    light: "248 242 232",
+    dark: "35 32 48",
+    accentLight: "157 78 76",
+    accentDark: "235 188 186",
+    textLight: "55 49 73",
+    textDark: "223 221 238",
+    swatchLight: "215 130 126",
+    swatchDark: "235 188 186",
+  },
+  {
+    id: "kanagawa",
+    label: "Kanagawa",
+    category: "engineer",
+    description: "葛飾北斎の波と和紙に着想を得た墨藍ダーク（Wave）と和紙ライト（Lotus）",
+    light: "244 237 220",
+    dark: "33 36 47",
+    accentLight: "71 99 148",
+    accentDark: "143 174 235",
+    textLight: "46 47 62",
+    textDark: "224 217 198",
+    swatchLight: "77 105 155",
+    swatchDark: "126 156 216",
+  },
+  {
+    id: "github",
+    label: "GitHub",
+    category: "engineer",
+    description: "GitHub の Dark Dimmed と高視認 Light。一覧・管理画面との相性が良い",
+    light: "244 246 248",
+    dark: "32 37 43",
+    accentLight: "0 100 213",
+    accentDark: "115 170 255",
+    textLight: "26 32 39",
+    textDark: "212 218 223",
+    swatchLight: "9 105 218",
+    swatchDark: "49 109 202",
+  },
+  {
+    id: "dracula",
+    label: "Dracula",
+    category: "engineer",
+    description: "高コントラストで視認性・メリハリの強い定番ダーク専用テーマ",
+    light: "39 41 54",
+    dark: "39 41 54",
+    accentLight: "197 157 255",
+    accentDark: "197 157 255",
+    textLight: "238 237 231",
+    textDark: "238 237 231",
+    swatchLight: "189 147 249",
+    swatchDark: "189 147 249",
+    forcedMode: "dark",
+  },
+
+  // オリジナル（おたきち調整 + Portal curated 2 種）
+  {
+    id: "solarized-next",
+    label: "Solarized Next",
+    category: "custom",
+    description: "Solarized をもとにおたきちが調整したテーマ。見やすさと目への優しさ、印象のバランスを取った配色",
+    light: "211 205 182",
+    dark: "11 51 59",
+    accentLight: "0 97 101",
+    accentDark: "112 238 245",
+    textLight: "28 56 61",
+    textDark: "244 241 215",
+    swatchLight: "0 124 129",
+    swatchDark: "0 180 188",
+  },
+  {
+    id: "deep-slate-teal",
+    label: "Deep Slate × Teal",
+    category: "custom",
+    description: "深海スレートとティール・真鍮を組み合わせたオリジナルテーマ",
+    light: "235 243 244",
+    dark: "24 37 41",
+    accentLight: "0 117 108",
+    accentDark: "118 247 233",
+    textLight: "24 39 43",
+    textDark: "220 229 230",
     dualSwatch: true,
-    swatchPrimary: "37 99 235",
-    swatchComplement: "234 88 12",
+    swatchPrimary: "0 169 157",
+    swatchComplement: "217 148 56",
   },
   {
-    id: "contrast-purple",
-    label: "コントラスト・パープル",
-    category: "contrast",
-    description: "紫と補色の黄を組み合わせた高識別テーマ",
-    light: "224 212 248",
-    dark: "26 15 43",
-    accentLight: "120 53 15",
-    accentDark: "250 204 21",
+    id: "carbon-amber",
+    label: "Carbon × Amber",
+    category: "custom",
+    description: "カーボン地と琥珀・シアンを組み合わせたオリジナルテーマ",
+    light: "245 242 237",
+    dark: "31 34 38",
+    accentLight: "145 92 0",
+    accentDark: "239 174 86",
+    textLight: "28 31 37",
+    textDark: "223 225 229",
     dualSwatch: true,
-    swatchPrimary: "124 58 237",
-    swatchComplement: "234 179 8",
+    swatchPrimary: "255 176 59",
+    swatchComplement: "56 178 205",
   },
-  {
-    id: "contrast-green",
-    label: "コントラスト・グリーン",
-    category: "contrast",
-    description: "緑と補色のマゼンタを組み合わせた高識別テーマ",
-    light: "206 236 214",
-    dark: "10 30 20",
-    accentLight: "162 28 113",
-    accentDark: "240 90 190",
-    dualSwatch: true,
-    swatchPrimary: "22 163 74",
-    swatchComplement: "219 39 119",
-  },
+
+  // スタイル（特殊表現）
   {
     id: "aurora",
     label: "オーロラ",
@@ -201,6 +345,7 @@ export const SKINS: Skin[] = [
     swatchLight: "42 197 74",
     swatchDark: "74 246 38",
     visualStyle: "terminal",
+    forcedMode: "dark",
   },
   {
     id: "link-amber",
@@ -215,6 +360,7 @@ export const SKINS: Skin[] = [
     swatchPrimary: "250 251 253",
     swatchComplement: "245 162 0",
     visualStyle: "cardinality",
+    forcedMode: "light",
     floating: true,
   },
   {
@@ -230,12 +376,32 @@ export const SKINS: Skin[] = [
     swatchPrimary: "255 255 255",
     swatchComplement: "240 190 51",
     visualStyle: "ordinary",
+    forcedMode: "light",
     floating: true,
   },
 ];
 
-export const DEFAULT_SKIN_ID = "mono";
+export const DEFAULT_SKIN_ID = "neutral";
+
+const LEGACY_SKIN_ID_MAP: Record<string, string> = {
+  mono: "neutral",
+  solarized: "solarized-next",
+  contrast: "neutral",
+  "contrast-purple": "neutral",
+  "contrast-green": "neutral",
+};
+
+export function resolveSkinId(id: string | undefined): string {
+  if (!id) return DEFAULT_SKIN_ID;
+  const mapped = LEGACY_SKIN_ID_MAP[id] ?? id;
+  return SKINS.some((s) => s.id === mapped) ? mapped : DEFAULT_SKIN_ID;
+}
 
 export function getSkin(id: string): Skin {
-  return SKINS.find((s) => s.id === id) ?? SKINS[0];
+  const resolved = resolveSkinId(id);
+  return SKINS.find((s) => s.id === resolved) ?? SKINS[0];
+}
+
+export function getSkinForcedMode(skin: Skin): "light" | "dark" | null {
+  return skin.forcedMode ?? null;
 }

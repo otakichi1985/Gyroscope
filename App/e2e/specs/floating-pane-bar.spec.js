@@ -65,7 +65,7 @@ describe("floating skins: pane-bar stays clickable, dev pill stays legible", () 
   });
 
   after(async () => {
-    await browser.execute(setSkin("mono"));
+    await browser.execute(setSkin("neutral"));
     await browser.execute(() => location.reload());
     await unseedScrollableFeed({ feedUrl: FEED_URL, guidPrefix: GUID_PREFIX });
   });

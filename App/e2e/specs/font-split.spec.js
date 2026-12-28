@@ -16,7 +16,7 @@
 function appearance(latin, japanese) {
   return {
     opacity: 0.85,
-    skinId: "mono",
+    skinId: "neutral",
     cardSize: "medium",
     cardGap: "normal",
     latinFontId: latin,

@@ -24,7 +24,7 @@ import { useSyncFloatingMode } from "./hooks/useSyncFloatingMode";
 import { useSyncMinimizeToTray } from "./hooks/useSyncMinimizeToTray";
 import { useSyncWindowOpacity } from "./hooks/useSyncWindowOpacity";
 import { useVibrancyMode } from "./hooks/useVibrancyMode";
-import { getSkin } from "./lib/skins";
+import { getSkin, getSkinForcedMode } from "./lib/skins";
 import { fetchFontFaceNames } from "./lib/systemFonts";
 import type { FontFaceNameMap } from "./lib/systemFonts";
 import { useAppearanceStore } from "./stores/appearanceStore";
@@ -139,10 +139,10 @@ function App() {
     };
   }, []);
   const skin = getSkin(skinId);
-  const forcedLight = skin.visualStyle === "cardinality" || skin.visualStyle === "ordinary";
+  const forcedMode = getSkinForcedMode(skin);
   const isDark =
-    skin.visualStyle === "terminal" ||
-    (!forcedLight && (themeMode === "dark" || (themeMode === "system" && systemDark)));
+    forcedMode === "dark" ||
+    (forcedMode !== "light" && (themeMode === "dark" || (themeMode === "system" && systemDark)));
 
   useLayoutEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -233,6 +233,7 @@ function App() {
     "--panel-rgb-dark": skin.dark,
     "--accent-rgb-light": skin.accentLight,
     "--accent-rgb-dark": skin.accentDark,
+    ...(skin.textLight ? { "--text-rgb-light": skin.textLight } : {}),
     ...(skin.textDark ? { "--text-rgb-dark": skin.textDark } : {}),
     ...(floating ? { "--float-alpha": alpha } : {}),
     ...(latinSources.length > 0 || japaneseSources.length > 0
@@ -245,7 +246,7 @@ function App() {
     <div
       style={panelStyle}
       onPointerDown={handleRootPointerDown}
-      className={`${isDark ? "dark" : ""} ${skinStyleClass} ${floating ? "skin-floating" : "ring-1 ring-inset ring-black/10 dark:ring-white/10"} ${isIdle ? "app-idle" : ""} panel-bg relative isolate flex h-dvh w-dvw flex-col overflow-hidden text-neutral-900 ${skin.textDark ? "skin-text" : "dark:text-neutral-100"}`}
+      className={`${isDark ? "dark" : ""} ${skinStyleClass} ${floating ? "skin-floating" : "ring-1 ring-inset ring-black/10 dark:ring-white/10"} ${isIdle ? "app-idle" : ""} panel-bg relative isolate flex h-dvh w-dvw flex-col overflow-hidden ${skin.textLight ? "skin-text-light" : "text-neutral-900"} ${skin.textDark ? "skin-text" : "dark:text-neutral-100"}`}
     >
       {splitFontCss && <style>{splitFontCss}</style>}
       {skin.visualStyle === "terminal" && (

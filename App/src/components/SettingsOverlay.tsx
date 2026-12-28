@@ -41,7 +41,8 @@ const THEME_MODES: { id: ThemeMode; label: string }[] = [
 
 const SKIN_GROUPS = [
   { id: "basic", label: "ベーシック" },
-  { id: "contrast", label: "コントラスト" },
+  { id: "engineer", label: "エンジニア" },
+  { id: "custom", label: "オリジナル" },
   { id: "style", label: "スタイル" },
 ] as const;
 
@@ -386,6 +387,7 @@ export function SettingsOverlay() {
     setThemeMode,
     selectedSkin,
     terminalSelected,
+    darkOnlySelected,
     cardinalitySelected,
     ordinarySelected,
     themeModeLocked,
@@ -487,11 +489,13 @@ export function SettingsOverlay() {
           <p className="mt-1.5 text-xs leading-relaxed opacity-60">
             {terminalSelected
               ? "ターミナルは視認性と世界観を保つため、選択中のみダーク表示に固定されます"
-              : cardinalitySelected
-                ? "カーディナリティは白いVRメニュー表現を保つため、選択中のみライト表示に固定されます"
-                : ordinarySelected
-                  ? "オーディナリーは白い情報パネルと白い操作系で組まれたAR表示のため、選択中のみライト表示に固定されます"
-                : "システムはWindowsのアプリモードに合わせて自動で切り替わります"}
+              : darkOnlySelected
+                ? "ダーク専用テーマのため、選択中のみダーク表示に固定されます"
+                : cardinalitySelected
+                  ? "カーディナリティは白いVRメニュー表現を保つため、選択中のみライト表示に固定されます"
+                  : ordinarySelected
+                    ? "オーディナリーは白い情報パネルと白い操作系で組まれたAR表示のため、選択中のみライト表示に固定されます"
+                    : "システムはWindowsのアプリモードに合わせて自動で切り替わります"}
           </p>
         </div>
         <div>
